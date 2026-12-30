@@ -1,0 +1,14 @@
+Source: basalt-welcome
+Section: x11
+Priority: optional
+Maintainer: Basalt Linux
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+
+Package: basalt-welcome
+Architecture: all
+Depends: ${misc:Depends}, python3, python3-gi, gir1.2-gtk-3.0,
+ basalt-artwork, basalt-branding, basalt-xfce-theme, xfconf
+Description: Basalt Linux welcome app
+ First-run welcome app for the Basalt Linux Xfce Flagship Edition,
+ with appearance, first steps and help pages.
