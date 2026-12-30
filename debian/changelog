@@ -1,3 +1,9 @@
+basalt-welcome (1.2) trixie; urgency=medium
+
+  * Update package details.
+
+ -- Basalt Linux <basaltlinux@users.noreply.github.com>  Thu, 31 Dec 2026 01:30:00 +0500
+
 basalt-welcome (1.1) trixie; urgency=medium
 
   * Update the Help page.
