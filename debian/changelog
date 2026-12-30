@@ -1,3 +1,9 @@
+basalt-welcome (1.1) trixie; urgency=medium
+
+  * Remove the YouTube link from the Help page.
+
+ -- Basalt Linux <basaltlinux@users.noreply.github.com>  Thu, 31 Dec 2026 01:25:00 +0500
+
 basalt-welcome (1.0) trixie; urgency=medium
 
   * Initial release: four-page welcome app with appearance,

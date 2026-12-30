@@ -12,7 +12,6 @@ FLAG = os.path.expanduser("~/.config/basalt-welcome/norun.flag")
 WEBSITE = "https://basaltlinux.gitlab.io"
 GUIDE = "https://basaltlinux.gitlab.io/docs/installation/"
 DISCORD = "https://discord.gg/7ZqznvHU3a"
-YOUTUBE = "https://www.youtube.com/@QaisarRafiqueLinux"
 WALLPAPERS = [
     ("Basalt Dawn", "/usr/share/backgrounds/basalt-dawn.jpg"),
     ("Basalt Mist", "/usr/share/backgrounds/basalt-mist.jpg"),
@@ -222,10 +221,6 @@ class WelcomeWindow(Gtk.Window):
             "Discord community",
             "Ask the community for help.",
             lambda: open_url(DISCORD)), False, False, 0)
-        box.pack_start(self.action_button(
-            "YouTube channel",
-            "Video guides in Urdu.",
-            lambda: open_url(YOUTUBE)), False, False, 0)
         return box
 
 
