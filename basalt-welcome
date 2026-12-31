@@ -39,6 +39,8 @@ def open_url(url):
 def set_theme(name):
     run("xfconf-query", "-c", "xsettings", "-p", "/Net/ThemeName", "-s", name)
     run("xfconf-query", "-c", "xfwm4", "-p", "/general/theme", "-s", name)
+    dark = "true" if name.endswith("-Dark") else "false"
+    run("xfconf-query", "-c", "xfce4-panel", "-p", "/panels/dark-mode", "-t", "bool", "-s", dark)
 
 
 def set_wallpaper(path):
