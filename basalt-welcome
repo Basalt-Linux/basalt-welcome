@@ -6,7 +6,7 @@ import sys
 
 import gi
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, GdkPixbuf
+from gi.repository import Gtk, Gdk, GdkPixbuf
 
 FLAG = os.path.expanduser("~/.config/basalt-welcome/norun.flag")
 WEBSITE = "https://basaltlinux.gitlab.io"
@@ -53,7 +53,11 @@ def set_wallpaper(path):
 class WelcomeWindow(Gtk.Window):
     def __init__(self):
         super().__init__(title="Welcome to Basalt Linux")
-        self.set_default_size(760, 520)
+        self.set_default_size(900, 600)
+        self.set_resizable(True)
+        self.set_geometry_hints(None, Gdk.Geometry(
+            min_width=720, min_height=480),
+            Gdk.WindowHints.MIN_SIZE)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_icon_name("basalt-logo")
 
@@ -70,10 +74,17 @@ class WelcomeWindow(Gtk.Window):
 
         self.stack = Gtk.Stack()
         self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
-        self.stack.add_titled(self.welcome_page(), "welcome", "Welcome")
-        self.stack.add_titled(self.appearance_page(), "appearance", "Appearance")
-        self.stack.add_titled(self.first_steps_page(), "first-steps", "First Steps")
-        self.stack.add_titled(self.help_page(), "help", "Help")
+        self.stack.set_hexpand(True)
+        self.stack.set_vexpand(True)
+        for page, name, title in [
+                (self.welcome_page(), "welcome", "Welcome"),
+                (self.appearance_page(), "appearance", "Appearance"),
+                (self.first_steps_page(), "first-steps", "First Steps"),
+                (self.help_page(), "help", "Help")]:
+            scroll = Gtk.ScrolledWindow()
+            scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+            scroll.add(page)
+            self.stack.add_titled(scroll, name, title)
 
         sidebar = Gtk.StackSidebar()
         sidebar.set_stack(self.stack)
@@ -120,6 +131,7 @@ class WelcomeWindow(Gtk.Window):
 
     def action_button(self, title, description, callback):
         button = Gtk.Button()
+        button.set_hexpand(True)
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         inner.set_margin_start(12)
         inner.set_margin_end(12)
@@ -169,6 +181,10 @@ class WelcomeWindow(Gtk.Window):
 
         grid = Gtk.FlowBox()
         grid.set_max_children_per_line(3)
+        grid.set_min_children_per_line(3)
+        grid.set_homogeneous(True)
+        grid.set_hexpand(True)
+        grid.set_vexpand(True)
         grid.set_selection_mode(Gtk.SelectionMode.NONE)
         grid.set_column_spacing(10)
         grid.set_row_spacing(10)
@@ -182,7 +198,7 @@ class WelcomeWindow(Gtk.Window):
             button.add(inner)
             button.connect("clicked", lambda *_a, p=path: set_wallpaper(p))
             grid.add(button)
-        box.pack_start(grid, False, False, 0)
+        box.pack_start(grid, True, True, 0)
         return box
 
     def first_steps_page(self):
