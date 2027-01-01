@@ -24,7 +24,13 @@ WALLPAPERS = [
 CSS = b"""
 .basalt-title { font-size: 22px; font-weight: bold; }
 .basalt-subtitle { font-size: 13px; }
-.basalt-accent { background: #FF5A00; color: white; font-weight: bold; }
+button.basalt-card { padding: 6px; border-radius: 10px; border: 1px solid alpha(currentColor, 0.18); }
+button.basalt-card:hover { background: rgba(255, 90, 0, 0.14); border-color: #FF5A00; }
+button.basalt-card:active { background: rgba(255, 90, 0, 0.25); }
+.basalt-accent { background: #FF5A00; color: white; font-weight: bold; border-radius: 8px; padding: 4px 18px; }
+.basalt-accent:hover { background: #FF7124; }
+stacksidebar row:selected { background: #FF5A00; color: white; }
+stacksidebar row:hover { background: rgba(255, 90, 0, 0.16); }
 """
 
 
@@ -131,7 +137,9 @@ class WelcomeWindow(Gtk.Window):
 
     def action_button(self, title, description, callback):
         button = Gtk.Button()
+        button.get_style_context().add_class("basalt-card")
         button.set_hexpand(True)
+        button.set_size_request(240, 76)
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         inner.set_margin_start(12)
         inner.set_margin_end(12)
@@ -155,14 +163,16 @@ class WelcomeWindow(Gtk.Window):
         logo = Gtk.Image.new_from_icon_name("basalt-logo", Gtk.IconSize.DIALOG)
         logo.set_pixel_size(96)
         box.pack_start(logo, False, False, 6)
-        box.pack_start(self.action_button(
-            "Basalt Linux website",
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        row.pack_start(self.action_button(
+            "Website",
             "News, downloads and documentation.",
-            lambda: open_url(WEBSITE)), False, False, 0)
-        box.pack_start(self.action_button(
-            "Join us on Discord",
+            lambda: open_url(WEBSITE)), True, True, 0)
+        row.pack_start(self.action_button(
+            "Discord",
             "Ask questions and meet the community.",
-            lambda: open_url(DISCORD)), False, False, 0)
+            lambda: open_url(DISCORD)), True, True, 0)
+        box.pack_start(row, False, False, 0)
         return box
 
     def appearance_page(self):
@@ -172,8 +182,10 @@ class WelcomeWindow(Gtk.Window):
             "Your choice applies right away.")
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         light = Gtk.Button(label="Light theme")
+        light.get_style_context().add_class("basalt-card")
         light.connect("clicked", lambda *_: set_theme("Basalt"))
         dark = Gtk.Button(label="Dark theme")
+        dark.get_style_context().add_class("basalt-card")
         dark.connect("clicked", lambda *_: set_theme("Basalt-Dark"))
         row.pack_start(light, True, True, 0)
         row.pack_start(dark, True, True, 0)
@@ -190,6 +202,7 @@ class WelcomeWindow(Gtk.Window):
         grid.set_row_spacing(10)
         for name, path in WALLPAPERS:
             button = Gtk.Button()
+            button.get_style_context().add_class("basalt-card")
             inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             if os.path.exists(path):
                 try:
