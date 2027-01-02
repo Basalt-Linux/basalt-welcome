@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Basalt Welcome - first-run welcome app for Basalt Linux Xfce Flagship."""
+import gzip
 import os
 import subprocess
 import sys
@@ -31,6 +32,9 @@ button.basalt-card:active { background: rgba(255, 90, 0, 0.25); }
 .basalt-accent:hover { background: #FF7124; }
 stacksidebar row:selected { background: #FF5A00; color: white; }
 stacksidebar row:hover { background: rgba(255, 90, 0, 0.16); }
+notebook header { background: transparent; border: none; }
+notebook tab { padding: 8px 22px; background: transparent; border: none; }
+notebook tab:checked { border-bottom: 3px solid #FF5A00; font-weight: bold; }
 """
 
 
@@ -66,6 +70,55 @@ def set_wallpaper(path):
             run("xfconf-query", "-c", "xfce4-desktop", "-p", line, "-s", path)
 
 
+def package_version():
+    """Version of the installed package, so it never goes stale."""
+    try:
+        out = subprocess.run(
+            ["dpkg-query", "-W", "-f=${Version}", "basalt-welcome"],
+            capture_output=True, text=True, timeout=5)
+        if out.returncode == 0 and out.stdout.strip():
+            return out.stdout.strip()
+    except Exception:
+        pass
+    return "1.8"
+
+
+def license_text():
+    try:
+        with open("/usr/share/common-licenses/GPL-3",
+                  encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return "GNU General Public License, version 3."
+
+
+def changelog_text():
+    for name in ("changelog.gz", "changelog.Debian.gz"):
+        try:
+            with gzip.open(f"/usr/share/doc/basalt-welcome/{name}", "rt",
+                           encoding="utf-8", errors="replace") as f:
+                text = f.read().strip()
+            if text:
+                return text
+        except OSError:
+            continue
+    return "basalt-welcome (1.8)"
+
+
+def text_page(text):
+    view = Gtk.TextView()
+    view.set_editable(False)
+    view.set_cursor_visible(False)
+    view.set_wrap_mode(Gtk.WrapMode.WORD)
+    view.set_left_margin(14); view.set_right_margin(14)
+    view.set_top_margin(12); view.set_bottom_margin(12)
+    view.get_buffer().set_text(text)
+    scroll = Gtk.ScrolledWindow()
+    scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    scroll.add(view)
+    return scroll
+
+
 class WelcomeWindow(Gtk.Window):
     def __init__(self):
         super().__init__(title="Welcome to Basalt Linux")
@@ -73,7 +126,7 @@ class WelcomeWindow(Gtk.Window):
         self.set_resizable(True)
         self.set_size_request(720, 480)
         self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_icon_name("basalt-logo")
+        self.set_icon_name("basalt-welcome")
 
         provider = Gtk.CssProvider()
         provider.load_from_data(CSS)
@@ -115,6 +168,10 @@ class WelcomeWindow(Gtk.Window):
         self.norun.set_active(os.path.exists(FLAG))
         self.norun.connect("toggled", self.on_norun)
         footer.pack_start(self.norun, False, False, 0)
+        about_btn = Gtk.Button(label="About")
+        about_btn.set_relief(Gtk.ReliefStyle.NONE)
+        about_btn.connect("clicked", lambda *_: self.show_about())
+        footer.pack_start(about_btn, False, False, 0)
         close = Gtk.Button(label="Close")
         close.get_style_context().add_class("basalt-accent")
         close.connect("clicked", lambda *_: self.close())
@@ -168,7 +225,7 @@ class WelcomeWindow(Gtk.Window):
             "Welcome to Basalt Linux",
             "Your system is ready. Take a minute to make it yours, "
             "then get started with the essentials.")
-        logo = Gtk.Image.new_from_icon_name("basalt-logo", Gtk.IconSize.DIALOG)
+        logo = Gtk.Image.new_from_icon_name("basalt-welcome", Gtk.IconSize.DIALOG)
         logo.set_pixel_size(96)
         box.pack_start(logo, False, False, 6)
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
@@ -262,6 +319,47 @@ class WelcomeWindow(Gtk.Window):
             "Ask the community for help.",
             lambda: open_url(DISCORD)), False, False, 0)
         return box
+
+    def show_about(self):
+        dialog = Gtk.Dialog(title="About \u2014 Basalt Welcome",
+                            transient_for=self, modal=True)
+        dialog.set_default_size(480, 560)
+        close = dialog.add_button("Close", Gtk.ResponseType.CLOSE)
+        close.get_style_context().add_class("basalt-accent")
+        notebook = Gtk.Notebook()
+        notebook.set_hexpand(True)
+        notebook.set_vexpand(True)
+        about = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        about.set_margin_start(24); about.set_margin_end(24)
+        about.set_margin_top(24); about.set_margin_bottom(24)
+        icon = Gtk.Image.new_from_icon_name("basalt-welcome",
+                                            Gtk.IconSize.DIALOG)
+        icon.set_pixel_size(72)
+        about.pack_start(icon, False, False, 4)
+        title = Gtk.Label()
+        title.set_markup("<b><big>Basalt Welcome</big></b>")
+        about.pack_start(title, False, False, 0)
+        about.pack_start(Gtk.Label(
+            label=f"Version {package_version()}"), False, False, 0)
+        about.pack_start(Gtk.Label(
+            label="Welcome to Basalt Linux."), False, False, 6)
+        about.pack_start(Gtk.LinkButton(
+            uri=WEBSITE, label="basaltlinux.gitlab.io"), False, False, 0)
+        about.pack_start(Gtk.Label(
+            label="\u00a9 2026-2027 Basalt Linux"), False, False, 6)
+        credits = Gtk.Label(
+            label="Credits: Qaisar Rafique\nFounder & Creator")
+        credits.set_justify(Gtk.Justification.CENTER)
+        about.pack_start(credits, False, False, 0)
+        notebook.append_page(about, Gtk.Label(label="About"))
+        notebook.append_page(text_page(license_text()),
+                             Gtk.Label(label="License"))
+        notebook.append_page(text_page(changelog_text()),
+                             Gtk.Label(label="Changelog"))
+        dialog.get_content_area().pack_start(notebook, True, True, 0)
+        dialog.show_all()
+        dialog.run()
+        dialog.destroy()
 
 
 def main():

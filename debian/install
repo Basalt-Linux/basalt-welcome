@@ -1,3 +1,4 @@
 basalt-welcome	usr/bin
 data/basalt-welcome.desktop	usr/share/applications
 data/basalt-welcome-autostart.desktop	etc/xdg/autostart
+data/icons	usr/share

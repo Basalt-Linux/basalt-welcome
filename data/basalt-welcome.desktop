@@ -3,5 +3,5 @@ Type=Application
 Name=Basalt Welcome
 Comment=Welcome to Basalt Linux
 Exec=basalt-welcome
-Icon=basalt-logo
+Icon=basalt-welcome
 Categories=Settings;System;

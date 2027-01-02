@@ -1,3 +1,11 @@
+basalt-welcome (1.8) trixie; urgency=medium
+
+  * Own Basalt Welcome icon in every size.
+  * About window with About, License and Changelog tabs.
+  * Use a Makefile for building and installing.
+
+ -- Basalt Linux <basaltlinux@users.noreply.github.com>  Sat, 02 Jan 2027 09:16:00 +0500
+
 basalt-welcome (1.7) trixie; urgency=medium
 
   * Panel colour follows the selected theme.

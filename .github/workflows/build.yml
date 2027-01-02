@@ -12,9 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install build tools
-        run: apt-get update && apt-get install -y debhelper curl jq
+        run: apt-get update && apt-get install -y debhelper make curl jq python3
       - name: Build
-        run: ./build.sh
+        run: |
+          make
+          dpkg-buildpackage -us -uc -b
+          mkdir -p debs
+          mv ../basalt-welcome_*.deb debs/
       - name: Publish package
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
