@@ -80,7 +80,7 @@ def package_version():
             return out.stdout.strip()
     except Exception:
         pass
-    return "1.8"
+    return "1.9"
 
 
 def license_text():
@@ -102,7 +102,7 @@ def changelog_text():
                 return text
         except OSError:
             continue
-    return "basalt-welcome (1.8)"
+    return "basalt-welcome (1.9)"
 
 
 def text_page(text):
@@ -321,20 +321,23 @@ class WelcomeWindow(Gtk.Window):
         return box
 
     def show_about(self):
+        """About, reference style: Credits, License and Changelog
+        open inside this same window. Website opens in browser."""
         dialog = Gtk.Dialog(title="About \u2014 Basalt Welcome",
                             transient_for=self, modal=True)
-        dialog.set_default_size(480, 560)
+        dialog.set_default_size(380, 460)
+        dialog.set_resizable(False)
         close = dialog.add_button("Close", Gtk.ResponseType.CLOSE)
         close.get_style_context().add_class("basalt-accent")
-        notebook = Gtk.Notebook()
-        notebook.set_hexpand(True)
-        notebook.set_vexpand(True)
-        about = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        stack = Gtk.Stack()
+        stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+
+        about = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         about.set_margin_start(24); about.set_margin_end(24)
-        about.set_margin_top(24); about.set_margin_bottom(24)
+        about.set_margin_top(24); about.set_margin_bottom(18)
         icon = Gtk.Image.new_from_icon_name("basalt-welcome",
                                             Gtk.IconSize.DIALOG)
-        icon.set_pixel_size(72)
+        icon.set_pixel_size(64)
         about.pack_start(icon, False, False, 4)
         title = Gtk.Label()
         title.set_markup("<b><big>Basalt Welcome</big></b>")
@@ -342,25 +345,50 @@ class WelcomeWindow(Gtk.Window):
         about.pack_start(Gtk.Label(
             label=f"Version {package_version()}"), False, False, 0)
         about.pack_start(Gtk.Label(
-            label="Welcome to Basalt Linux."), False, False, 6)
+            label="Welcome to Basalt Linux."), False, False, 4)
         about.pack_start(Gtk.LinkButton(
             uri=WEBSITE, label="basaltlinux.gitlab.io"), False, False, 0)
         about.pack_start(Gtk.Label(
-            label="\u00a9 2026-2027 Basalt Linux"), False, False, 6)
-        credits = Gtk.Label(
-            label="Credits: Qaisar Rafique\nFounder & Creator")
-        credits.set_justify(Gtk.Justification.CENTER)
-        about.pack_start(credits, False, False, 0)
-        notebook.append_page(about, Gtk.Label(label="About"))
-        notebook.append_page(text_page(license_text()),
-                             Gtk.Label(label="License"))
-        notebook.append_page(text_page(changelog_text()),
-                             Gtk.Label(label="Changelog"))
-        dialog.get_content_area().pack_start(notebook, True, True, 0)
+            label="\u00a9 2026-2027 Basalt Linux"), False, False, 4)
+        buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        buttons.set_halign(Gtk.Align.CENTER)
+        for label, page in (("Credits", "credits"),
+                            ("License", "license"),
+                            ("Changelog", "changelog")):
+            btn = Gtk.Button(label=label)
+            btn.connect("clicked",
+                        lambda *_a, p=page: stack.set_visible_child_name(p))
+            buttons.pack_start(btn, False, False, 0)
+        about.pack_end(buttons, False, False, 0)
+
+        def text_box(title_text, text):
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            box.set_margin_start(18); box.set_margin_end(18)
+            box.set_margin_top(14); box.set_margin_bottom(14)
+            head = Gtk.Label()
+            head.set_markup(f"<b>{title_text}</b>")
+            box.pack_start(head, False, False, 0)
+            page = text_page(text)
+            page.set_min_content_height(300)
+            box.pack_start(page, True, True, 0)
+            back = Gtk.Button(label="Back")
+            back.connect("clicked", lambda *_:
+                         stack.set_visible_child_name("about"))
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+            row.pack_start(back, False, False, 0)
+            box.pack_start(row, False, False, 0)
+            return box
+
+        stack.add_named(about, "about")
+        stack.add_named(text_box(
+            "Credits", "Qaisar Rafique\nFounder & Creator"), "credits")
+        stack.add_named(text_box("License", license_text()), "license")
+        stack.add_named(text_box("Changelog", changelog_text()),
+                        "changelog")
+        dialog.get_content_area().pack_start(stack, True, True, 0)
         dialog.show_all()
         dialog.run()
         dialog.destroy()
-
 
 def main():
     if "--autostart" in sys.argv and os.path.exists(FLAG):
